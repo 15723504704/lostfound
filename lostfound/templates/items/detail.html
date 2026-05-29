@@ -1,0 +1,186 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ item.title }} - 校园失物招领{% endblock %}
+
+{% block content %}
+<div class="detail-header fade-in">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge {% if item.type == 'lost' %}badge-lost{% else %}badge-found{% endif %} me-2">
+                {{ item.get_type_display }}
+            </span>
+            <span class="badge badge-{{ item.status }}">{{ item.get_status_display }}</span>
+        </div>
+        <span class="text-muted"><i class="fa fa-eye me-1"></i>{{ item.views }}次浏览</span>
+    </div>
+
+    <h2 class="mb-4">{{ item.title }}</h2>
+
+    {% if item.get_images %}
+    <div class="detail-images">
+        {% for image in item.get_images %}
+        <img src="/media/{{ image }}" class="detail-image" alt="{{ item.title }}">
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <div class="col-lg-8">
+            <dl class="detail-info">
+                <div class="row">
+                    <dt class="col-sm-3">物品类型</dt>
+                    <dd class="col-sm-9">{{ item.get_item_type_display }}</dd>
+                </div>
+                <div class="row">
+                    <dt class="col-sm-3">地点</dt>
+                    <dd class="col-sm-9">{{ item.location }}</dd>
+                </div>
+                <div class="row">
+                    <dt class="col-sm-3">时间</dt>
+                    <dd class="col-sm-9">{{ item.time|date:"Y-m-d H:i:s" }}</dd>
+                </div>
+                <div class="row">
+                    <dt class="col-sm-3">描述</dt>
+                    <dd class="col-sm-9">{{ item.description|linebreaks }}</dd>
+                </div>
+                <div class="row">
+                    <dt class="col-sm-3">联系方式</dt>
+                    <dd class="col-sm-9">
+                        {% if item.hide_contact and not user == item.author %}
+                        <span class="text-muted"><i class="fa fa-lock me-1"></i>已隐藏（认领成功后可见）</span>
+                        {% else %}
+                        <span><i class="fa fa-phone me-1"></i>{{ item.contact|default:"未填写" }}</span>
+                        {% endif %}
+                    </dd>
+                </div>
+            </dl>
+
+            <div class="d-flex gap-2 mt-4">
+                {% if user == item.author %}
+                <a href="{% url 'edit_item' item.pk %}" class="btn btn-secondary">
+                    <i class="fa fa-edit me-2"></i>编辑
+                </a>
+                <a href="{% url 'delete_item' item.pk %}" class="btn btn-danger" onclick="return confirm('确定删除？')">
+                    <i class="fa fa-trash me-2"></i>删除
+                </a>
+                {% if item.status != 'completed' %}
+                <a href="{% url 'complete_item' item.pk %}" class="btn btn-success">
+                    <i class="fa fa-check me-2"></i>标记完成
+                </a>
+                {% endif %}
+                {% elif can_claim %}
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#claimModal">
+                    <i class="fa fa-hand-paper-o me-2"></i>申请认领
+                </button>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="user-card">
+                <div class="user-avatar-placeholder">
+                    <i class="fa fa-user fa-2x"></i>
+                </div>
+                <h5>{{ item.author.nickname|default:item.author.student_id }}</h5>
+                <p class="text-muted mb-2">
+                    <small>{{ item.author.student_id }}</small>
+                </p>
+                <p class="text-muted">
+                    <i class="fa fa-clock me-1"></i>
+                    发布于 {{ item.created_at|date:"Y-m-d H:i" }}
+                </p>
+            </div>
+
+            {% if user_claim %}
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h6><i class="fa fa-file-text me-2"></i>我的认领申请</h6>
+                    <hr>
+                    <p class="mb-2">
+                        <span class="badge {% if user_claim.status == 'pending' %}badge-pending{% elif user_claim.status == 'approved' %}badge-found{% else %}badge-lost{% endif %}">
+                            {{ user_claim.get_status_display }}
+                        </span>
+                    </p>
+                    <p class="text-muted small mb-1">认领说明：</p>
+                    <p>{{ user_claim.description }}</p>
+                    <p class="text-muted small">
+                        <i class="fa fa-calendar me-1"></i>
+                        {{ user_claim.created_at|date:"Y-m-d H:i" }}
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fa fa-comments me-2"></i>留言评论</h5>
+    </div>
+    <div class="card-body">
+        {% if user.is_authenticated %}
+        <form method="post" action="{% url 'add_comment' item.pk %}" class="mb-4">
+            {% csrf_token %}
+            <div class="mb-3">
+                <textarea name="content" class="form-control" rows="3" placeholder="请输入留言内容..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <i class="fa fa-send me-2"></i>发表留言
+            </button>
+        </form>
+        {% else %}
+        <div class="alert alert-info mb-4">
+            <i class="fa fa-info-circle me-2"></i>
+            请先<a href="{% url 'login' %}">登录</a>后留言
+        </div>
+        {% endif %}
+
+        <hr>
+
+        {% for comment in comments %}
+        <div class="comment-item">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <div class="comment-author">
+                    <i class="fa fa-user-circle me-1"></i>
+                    {{ comment.author.nickname|default:comment.author.student_id }}
+                </div>
+                <small class="comment-time">{{ comment.created_at|date:"Y-m-d H:i" }}</small>
+            </div>
+            <p class="mb-0 text-secondary">{{ comment.content }}</p>
+        </div>
+        {% empty %}
+        <div class="text-center text-muted py-4">
+            <i class="fa fa-comments-o fa-3x mb-3"></i>
+            <p>暂无留言，来说两句吧</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="modal fade" id="claimModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fa fa-hand-paper-o me-2"></i>申请认领</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="{% url 'claim_item' item.pk %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <p class="text-muted mb-3">请填写认领说明，帮助发布者确认您的身份</p>
+                    <div class="mb-3">
+                        <label class="form-label">认领说明</label>
+                        <textarea name="description" class="form-control" rows="4" placeholder="请描述物品特征、丢失时间等证明信息..." required></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="submit" class="btn btn-primary">提交申请</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

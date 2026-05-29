@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block title %}我的认领{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4 class="mb-0"><i class="fa fa-hand-paper-o me-2"></i>我的认领申请</h4>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="border-0">物品信息</th>
+                        <th class="border-0">类型</th>
+                        <th class="border-0">状态</th>
+                        <th class="border-0">认领说明</th>
+                        <th class="border-0">申请时间</th>
+                        <th class="border-0">操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for claim in claims %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'item_detail' claim.item.pk %}" class="text-decoration-none fw-500">{{ claim.item.title }}</a>
+                            <p class="text-muted small mb-0">{{ claim.item.location }}</p>
+                        </td>
+                        <td>
+                            <span class="badge {% if claim.item.type == 'lost' %}badge-lost{% else %}badge-found{% endif %}">
+                                {{ claim.item.get_type_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge {% if claim.status == 'pending' %}badge-pending{% elif claim.status == 'approved' %}badge-found{% else %}badge-lost{% endif %}">
+                                {{ claim.get_status_display }}
+                            </span>
+                        </td>
+                        <td class="text-muted small">{{ claim.description|truncatechars:30 }}</td>
+                        <td class="text-muted small">{{ claim.created_at|date:"Y-m-d H:i" }}</td>
+                        <td>
+                            <a href="{% url 'item_detail' claim.item.pk %}" class="btn btn-primary btn-sm">查看详情</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <div class="empty-state">
+                                <div class="empty-state-icon"><i class="fa fa-hand-paper-o"></i></div>
+                                <h4>暂无认领记录</h4>
+                                <p>浏览失物信息，申请认领丢失的物品</p>
+                                <a href="{% url 'index' %}" class="btn btn-primary">浏览物品</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h3>信息管理</h3>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>标题</th>
+                            <th>类型</th>
+                            <th>状态</th>
+                            <th>发布者</th>
+                            <th>发布时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in items %}
+                        <tr>
+                            <td><a href="{% url 'item_detail' item.pk %}">{{ item.title }}</a></td>
+                            <td><span class="badge {% if item.type == 'lost' %}bg-danger{% else %}bg-success{% endif %}">{{ item.get_type_display }}</span></td>
+                            <td><span class="badge bg-secondary">{{ item.get_status_display }}</span></td>
+                            <td>{{ item.author.nickname|default:item.author.student_id }}</td>
+                            <td>{{ item.created_at|date:"Y-m-d H:i" }}</td>
+                            <td>
+                                <a href="{% url 'item_detail' item.pk %}" class="btn btn-sm btn-primary">查看</a>
+                                <a href="{% url 'delete_item_admin' item.pk %}" class="btn btn-sm btn-danger" onclick="return confirm('确定删除？')">删除</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

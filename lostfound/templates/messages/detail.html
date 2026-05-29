@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h3>{{ message.title }}</h3>
+            </div>
+            <div class="card-body">
+                <p>{{ message.content }}</p>
+                <div class="mt-4 text-muted">
+                    <p>发件人：{{ message.sender.nickname|default:message.sender.student_id }}</p>
+                    <p>发送时间：{{ message.created_at|date:"Y-m-d H:i:s" }}</p>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'message_list' %}" class="btn btn-secondary">返回列表</a>
+                <a href="{% url 'delete_message' message.pk %}" class="btn btn-danger float-end" onclick="return confirm('确定删除？')">删除</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

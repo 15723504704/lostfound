@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}编辑信息{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4 class="mb-0"><i class="fa fa-edit me-2"></i>编辑信息</h4>
+    </div>
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data" class="row g-3">
+            {% csrf_token %}
+
+            <div class="col-md-6">
+                <label class="form-label">物品名称 <span class="text-danger">*</span></label>
+                <input type="text" name="title" class="form-control" value="{{ item.title }}" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">物品类型 <span class="text-danger">*</span></label>
+                <select name="item_type" class="form-select" required>
+                    <option value="">请选择物品类型</option>
+                    <option value="phone" {% if item.item_type == 'phone' %}selected{% endif %}>手机</option>
+                    <option value="card" {% if item.item_type == 'card' %}selected{% endif %}>证件</option>
+                    <option value="key" {% if item.item_type == 'key' %}selected{% endif %}>钥匙</option>
+                    <option value="electronic" {% if item.item_type == 'electronic' %}selected{% endif %}>电子产品</option>
+                    <option value="clothing" {% if item.item_type == 'clothing' %}selected{% endif %}>衣物</option>
+                    <option value="bag" {% if item.item_type == 'bag' %}selected{% endif %}>箱包</option>
+                    <option value="book" {% if item.item_type == 'book' %}selected{% endif %}>书籍</option>
+                    <option value="other" {% if item.item_type == 'other' %}selected{% endif %}>其他</option>
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">地点 <span class="text-danger">*</span></label>
+                <input type="text" name="location" class="form-control" value="{{ item.location }}" required>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">时间 <span class="text-danger">*</span></label>
+                <input type="datetime-local" name="time" class="form-control" value="{{ item.time|date:'Y-m-d\TH:i' }}" required>
+            </div>
+
+            <div class="col-12">
+                <label class="form-label">描述 <span class="text-danger">*</span></label>
+                <textarea name="description" class="form-control" rows="4" required>{{ item.description }}</textarea>
+            </div>
+
+            <div class="col-md-8">
+                <label class="form-label">联系方式</label>
+                <input type="text" name="contact" class="form-control" value="{{ item.contact }}">
+            </div>
+
+            <div class="col-md-4 d-flex align-items-end">
+                <div class="form-check">
+                    <input type="checkbox" name="hide_contact" class="form-check-input" id="hideContact" {% if item.hide_contact %}checked{% endif %}>
+                    <label class="form-check-label" for="hideContact">隐藏联系方式</label>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <label class="form-label">图片（重新上传将覆盖）</label>
+                {% if item.get_images %}
+                <div class="row g-3 mb-3">
+                    {% for image in item.get_images %}
+                    <div class="col-md-4">
+                        <div class="border rounded p-2 text-center">
+                            <img src="/media/{{ image }}" class="img-fluid rounded" style="max-height: 150px;">
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <input type="file" name="image1" class="form-control" accept="image/*">
+                    </div>
+                    <div class="col-md-4">
+                        <input type="file" name="image2" class="form-control" accept="image/*">
+                    </div>
+                    <div class="col-md-4">
+                        <input type="file" name="image3" class="form-control" accept="image/*">
+                    </div>
+                </div>
+                <small class="form-text text-muted">支持 JPG、PNG 格式，图片将帮助他人更快识别物品</small>
+            </div>
+
+            <div class="col-12 mt-4">
+                <hr>
+                <div class="d-flex gap-2 justify-content-end">
+                    <a href="{% url 'item_detail' item.pk %}" class="btn btn-secondary">取消</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-save me-2"></i>保存修改
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

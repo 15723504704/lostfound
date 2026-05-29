@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h3>{{ total_users }}</h3>
+                <p>注册用户</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h3>{{ total_items }}</h3>
+                <p>总发布数</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body text-center">
+                <h3>{{ lost_items }}</h3>
+                <p>失物信息</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h3>{{ completed_items }}</h3>
+                <p>已完成</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>热门丢失地点</h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-group">
+                    {% for loc in location_stats %}
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>{{ loc.location }}</span>
+                        <span class="badge bg-primary">{{ loc.count }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>物品类型分布</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="categoryChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    var ctx = document.getElementById('categoryChart').getContext('2d');
+    var categoryData = {
+        labels: [{% for cat in category_stats %}'{{ cat.item_type }}',{% endfor %}],
+        datasets: [{
+            data: [{% for cat in category_stats %}{{ cat.count }},{% endfor %}],
+            backgroundColor: ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF', '#FF9F40']
+        }]
+    };
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: categoryData
+    });
+</script>
+{% endblock %}

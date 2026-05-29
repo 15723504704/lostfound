@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}站内消息{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h4 class="mb-0"><i class="fa fa-bell me-2"></i>站内消息</h4>
+    </div>
+    <div class="card-body p-0">
+        {% if messages %}
+        <div class="list-group list-group-flush">
+            {% for message in messages %}
+            <a href="{% url 'message_detail' message.pk %}" class="list-group-item list-group-item-action {% if not message.is_read %}active{% endif %} py-3">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="flex-grow-1">
+                        <div class="d-flex align-items-center mb-2">
+                            {% if not message.is_read %}
+                            <span class="badge badge-pending me-2">新</span>
+                            {% endif %}
+                            <h5 class="mb-0 {% if not message.is_read %}fw-600{% endif %}">{{ message.title }}</h5>
+                        </div>
+                        <p class="text-muted mb-2">{{ message.content|truncatechars:60 }}</p>
+                        <small class="{% if message.is_read %}text-muted{% else %}text-white-50{% endif %}">
+                            <i class="fa fa-user me-1"></i>{{ message.sender.nickname|default:message.sender.student_id }}
+                            <span class="mx-2">|</span>
+                            <i class="fa fa-clock me-1"></i>{{ message.created_at|date:"Y-m-d H:i" }}
+                        </small>
+                    </div>
+                    {% if not message.is_read %}
+                    <span class="badge rounded-circle bg-white text-primary p-2">
+                        <i class="fa fa-circle"></i>
+                    </span>
+                    {% endif %}
+                </div>
+            </a>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon"><i class="fa fa-bell-slash"></i></div>
+            <h4>暂无消息</h4>
+            <p>有新消息时会在这里显示</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
